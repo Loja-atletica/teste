@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loja Olympo</title>
+
+  <!-- Bootstrap e CSS personalizado -->
+  <link rel="stylesheet" href="estilo/bootstrap.css">
+  <link rel="stylesheet" href="estilo/style.css">
+</head>
+<body> 
+
+  <!-- NAVBAR   
+  <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #000000;">
+    <a href="index.html"><img src="img/logo.jpeg" alt="Logo"></a> 
+    <a class="navbar-brand font-weight-bold" href="index.html">Olympo</a>
+    <div class="collapse navbar-collapse justify-content-end">
+      <form id="searchForm" class="form-inline my-2 my-lg-0" onsubmit="return pesquisarProduto(event)">
+        <input id="searchInput" class="form-control mr-sm-2" type="search" placeholder="Pesquisar" />
+        <button class="btn btn-outline my-2 my-sm-0" type="submit">Pesquisar</button>
+      </form>
+    </div>
+  </nav>
+-->
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="container mt-4">
+
+    <!-- Formulário do cliente -->
+    <form id="pedidoForm" class="mb-4" onsubmit="return validarFormulario()">
+      <div class="form-group">
+        <label for="nomeCliente">Nome completo:</label>
+        <input type="text" id="nomeCliente" name="nome" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="contatoCliente">Telefone:</label>
+        <input type="text" id="contatoCliente" name="contato" class="form-control" placeholder="(XX) X XXXX-XXXX" required>
+      </div>
+    </form>
+
+    <!-- Container de cards de produtos -->
+    <div id="cardsContainer" class="d-flex flex-wrap justify-content-start"></div>
+
+    <!-- Lista de produtos selecionados -->
+    <h3 class="mt-5">Faça seu pedido</h3>
+    <ul id="produtosSelecionados" class="list-group mb-2"></ul>
+
+    <!-- Valor total -->
+    <p id="totalPedido" class="mt-3 font-weight-bold"></p>
+
+    <!-- Botão continuar -->
+    <button id="btnContinuar" class="btn btn-success mt-3">Continuar</button>
+
+  </div>
+
+  <!-- RODAPÉ -->
+  <footer class="footer-verde-agua text-center py-4 mt-5">
+    <div class="container">
+      <p class="mb-1">© 2025 Loja Olympo. Todos os direitos reservados.</p>
+      <p class="mb-0">
+        Siga nosso perfil no Instagram: <br>
+        <a href="https://www.instagram.com/atletica_olympo">
+          <img src="img/instagram.png" alt="Instagram">
+        </a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.1/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  <script src="js/script.js"></script>
+
+  <script>
+    // Botão "Continuar" envia os produtos selecionados para a página de pagamento
+    const btnContinuar = document.getElementById('btnContinuar');
+    btnContinuar.addEventListener('click', () => {
+      
+      // Verifica validação: nome, telefone e seleção de roupas
+      const nome = document.getElementById('nomeCliente').value.trim();
+      const telefone = document.getElementById('contatoCliente').value.trim();
+      const selecionados = Array.from(document.querySelectorAll('.produto-card.selecionado'));
+
+      if (!nome || !telefone) {
+        alert('Preencha nome e telefone.');
+        return;
+      }
+      if (selecionados.length === 0) {
+        alert('Selecione pelo menos um produto.');
+        return;
+      }
+      for (const card of selecionados) {
+        if (card.dataset.categoria === "Roupa" && !card.dataset.tamanho) {
+          alert(`Selecione o tamanho da roupa "${card.dataset.nome}".`);
+          return;
+        }
+      }
+
+      // Monta os dados do pedido
+      const pedido = {
+        cliente: { nome, telefone },
+        produtos: selecionados.map(card => ({
+          nome: card.dataset.nome,
+          tamanho: card.dataset.tamanho || "",
+          valor: parseFloat(card.dataset.valor)
+        })),
+        total: selecionados.reduce((sum, card) => sum + parseFloat(card.dataset.valor), 0)
+      };
+
+      localStorage.setItem('pedido', JSON.stringify(pedido));
+      window.location.href = 'pagamento.html';
+    });
+
+const telefone = document.getElementById('contatoCliente');
+
+telefone.addEventListener('input', function (e) {
+  let valor = e.target.value.replace(/\D/g, '');
+
+  if (valor.length > 11) {
+    valor = valor.slice(0, 11);
+  }
+
+  let formatado = "";
+
+  if (valor.length > 0) {
+    formatado = "(" + valor.substring(0, 2);
+  }
+  if (valor.length >= 3) {
+    formatado += ") " + valor.substring(2, 3);
+  }
+  if (valor.length >= 4) {
+    formatado += " " + valor.substring(3, 7);
+  }
+  if (valor.length >= 8) {
+    formatado += "-" + valor.substring(7, 11);
+  }
+
+  e.target.value = formatado;
+});
+
+
+// Validação extra ao enviar o formulário
+document.querySelector('form').addEventListener('submit', function(e) {
+  const regex = /^\(\d{2}\) \d \d{4}-\d{4}$/;
+  if (!regex.test(telefone.value)) {
+    e.preventDefault();
+    alert('Digite o telefone no formato correto: (XX) X XXXX-XXXX');
+  }
+});
+</script>
+  <script src="js/script.js"></script>
+
+</body>
+</html>

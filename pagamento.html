@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagamento - Loja Olympo</title>
+  <link rel="stylesheet" href="estilo/bootstrap.css">
+  <link rel="stylesheet" href="estilo/style.css">
+</head>
+<body>
+
+  <div class="container mt-5 text-center">
+    <h2>Finalize seu pagamento</h2>
+    <p id="valorTotal" class="font-weight-bold mt-3"></p>
+
+    <img id="qrPix" src="img/qrcode.jpg" alt="QR Code Pix" class="img-fluid my-3" style="max-width:250px;">
+    <p>Chave Pix: <b>seuemail@pix.com</b></p>
+
+    <form id="pagamentoForm" action="https://formspree.io/f/mrbqjdbp" method="POST">
+
+  <!-- Assunto -->
+  <input type="hidden" name="_subject" value="Novo pedido recebido da Loja Granada!">
+
+  <!-- Cliente -->
+  <input type="hidden" name="nome" id="nomeHidden">
+  <input type="hidden" name="contato" id="contatoHidden">
+
+  <!-- Pedido em texto (sem JSON) -->
+  <input type="hidden" name="pedido" id="pedidoTexto">
+
+  <!-- Total -->
+  <input type="hidden" name="total" id="totalHidden">
+
+  <button type="submit" class="btn btn-success mt-3">
+    Pagamento realizado
+  </button>
+
+  <br>
+  <br>
+
+  <div class="form-group mt-3 text-left">
+  <label for="pagadorPix">
+    Nome do pagador do Pix <small>(se diferente do cliente)</small>
+  </label>
+  <input
+    type="text"
+    id="pagadorPix"
+    name="pagador_pix"
+    class="form-control"
+    placeholder="Ex: Maria da Silva"
+  />
+</div>
+</form>
+
+  <!-- Modal de confirmação -->
+  <div class="modal fade" id="sucessoModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center">
+          Pedido recebido!<br>Assim que possível entraremos em contato.
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="window.location.href='index.html'">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.1/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+  <script>
+  const pedido = JSON.parse(localStorage.getItem('pedido'));
+
+  if (!pedido) {
+    alert('Nenhum pedido encontrado.');
+    window.location.href = 'index.html';
+  } else {
+
+    document.getElementById('valorTotal').textContent =
+      `Valor total: R$ ${pedido.total.toFixed(2)}`;
+
+    // Cliente
+    document.getElementById('nomeHidden').value = pedido.cliente.nome;
+    document.getElementById('contatoHidden').value = pedido.cliente.telefone;
+
+    // Pedido em TEXTO (email limpo)
+    let texto = "";
+    pedido.produtos.forEach(p => {
+      texto += `• ${p.nome}`;
+      if (p.tamanho) texto += ` (Tam: ${p.tamanho})`;
+      texto += ` – R$ ${p.valor.toFixed(2)}\n`;
+    });
+
+    document.getElementById('pedidoTexto').value = texto.trim();
+    document.getElementById('totalHidden').value = pedido.total.toFixed(2);
+  }
+
+  // Envio (igual ao seu)
+  const form = document.getElementById('pagamentoForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const dados = new FormData(form);
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: dados,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        $('#sucessoModal').modal('show');
+        localStorage.removeItem('pedido');
+      } else {
+        alert('Erro ao enviar. Tente novamente.');
+      }
+    } catch (err) {
+      alert('Erro na conexão. Tente novamente.');
+    }
+  });
+</script>
+
+
+</body>
+</html>
